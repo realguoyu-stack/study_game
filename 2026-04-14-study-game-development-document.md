@@ -87,12 +87,14 @@ src/
 未来无论是何种学科，均依赖此基础账号模型。
 - **Fleet Commander (舰队司令)**
   - 存储位置：`localStorage.getItem('fleet_commander')`
-  - 结构：`{ name: string, avatar: string, pin: string }`
-  - **核心约束**：PIN 码必须存在，一切奖励颁发必须进行 PIN 校验。
+  - 结构：`{ name: string, avatar: string, pin: string, restrictions?: object }`
+  - **核心约束**：PIN 码必须存在，一切奖励颁发、限制修改必须进行 PIN 校验。
+  - **防沉迷扩充**：预留 `restrictions` 字段，存储每日最大航行时间、单次护眼冷却时间及宵禁时段。
 - **Kid (探险家)**
   - 存储位置：`localStorage.getItem('mock_kids')`
-  - 结构：`Array<{ id: string, nickname: string, avatar_seed: string, created_at: string }>`
-  - **动态计算**：`xp`, `rank`, `energy_cores`, `badges` 不直接写死在数组中，而是通过遍历 `mastery_${kidId}_*` 实时计算，确保数据绝对一致。
+  - 结构：`Array<{ id: string, nickname: string, avatar_seed: string, created_at: string, spent_cores?: number }>`
+  - **动态计算**：`xp`, `rank`, `badges` 不直接写死在数组中，而是通过遍历 `mastery_${kidId}_*` 实时计算。
+  - **能量核心 (Energy Cores) 架构重构**：从派生属性升级为持久化账户体系。总获得等于 `totalXP / 10`，可用余额等于 `totalEarned - spent_cores`，以支持星际交易所的核销机制。
 
 ### 3.2 XP 与能力掌握度计算模型 (`mastery.ts`)
 - **存储键名规范**：`mastery_{kidId}_{levelId}`。
